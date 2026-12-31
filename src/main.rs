@@ -34,7 +34,7 @@ fn main() {
     let mut shortest_solution = None;
     for first_word_index in valid_word_indices {
         let (first_word, first_word_letter_set) = &word_list[first_word_index];
-        let last_letter = first_word.chars().rev().next().unwrap();
+        let last_letter = first_word.chars().next_back().unwrap();
         let valid_second_word_indices = &word_lookup[&last_letter];
         for second_word_index in valid_second_word_indices {
             let (second_word, second_word_letter_set) = &word_list[*second_word_index];
