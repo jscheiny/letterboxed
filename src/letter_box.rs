@@ -1,19 +1,27 @@
-use crate::letter_utils::get_alphabet_letter_index;
+use crate::{
+    letter_set::LetterSet,
+    letter_utils::{get_alphabet_letter_index, get_alphabet_letter_set},
+};
 
 pub struct LetterBox {
+    pub letter_set: LetterSet,
     side_lookup: Vec<i8>,
 }
 
 impl LetterBox {
     pub fn new(input: &str) -> LetterBox {
+        let letter_set = get_alphabet_letter_set(input);
+
         let mut side_lookup = vec![-1; 26];
         for (index, letter) in input.chars().enumerate() {
             let side = (index as i8) / 3;
-            println!("{letter} {side}");
             side_lookup[get_alphabet_letter_index(letter)] = side;
         }
 
-        LetterBox { side_lookup }
+        LetterBox {
+            letter_set,
+            side_lookup,
+        }
     }
 
     pub fn is_valid_word(&self, word: &str) -> bool {

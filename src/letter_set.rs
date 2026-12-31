@@ -1,7 +1,7 @@
 use std::ops::Sub;
 
 // TODO Allow separate index type
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LetterSet(u64);
 
 impl LetterSet {
@@ -39,6 +39,10 @@ impl LetterSet {
 
     pub fn intersection(&self, other: LetterSet) -> LetterSet {
         LetterSet(self.0 & other.0)
+    }
+
+    pub fn union(&self, other: LetterSet) -> LetterSet {
+        LetterSet(self.0 | other.0)
     }
 
     pub fn invert(&self, max_value: usize) -> LetterSet {

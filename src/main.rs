@@ -1,4 +1,5 @@
 use std::{
+    collections::HashMap,
     error::Error,
     fs::File,
     io::{BufReader, prelude::*},
@@ -19,15 +20,47 @@ fn main() {
 
     let letter_box = LetterBox::new("SCEKAUQIVJLR");
 
-    let mut count = 0;
-    for (word, _) in &word_list {
-        if letter_box.is_valid_word(word) {
-            count += 1;
-            println!("{word}");
+    let mut word_lookup: HashMap<char, Vec<usize>> = HashMap::new();
+    let mut valid_word_indices = vec![];
+    for (index, (word, _)) in word_list.iter().enumerate() {
+        if !letter_box.is_valid_word(word) {
+            continue;
+        }
+        valid_word_indices.push(index);
+        let first_letter = word.chars().next().unwrap();
+        word_lookup.entry(first_letter).or_default().push(index);
+    }
+
+    let mut shortest_solution = None;
+    for first_word_index in valid_word_indices {
+        let (first_word, first_word_letter_set) = &word_list[first_word_index];
+        let last_letter = first_word.chars().rev().next().unwrap();
+        let valid_second_word_indices = &word_lookup[&last_letter];
+        for second_word_index in valid_second_word_indices {
+            let (second_word, second_word_letter_set) = &word_list[*second_word_index];
+            let spanned_letters = first_word_letter_set.union(*second_word_letter_set);
+            if spanned_letters != letter_box.letter_set {
+                continue;
+            }
+
+            println!("{first_word} - {second_word}");
+            let solution_length = first_word.len() + second_word.len();
+
+            if let Some((shortest_solution_length, _, _)) = shortest_solution {
+                if solution_length < shortest_solution_length {
+                    shortest_solution =
+                        Some((solution_length, first_word_index, *second_word_index));
+                }
+            } else {
+                shortest_solution = Some((solution_length, first_word_index, *second_word_index));
+            }
         }
     }
-    println!("{count}");
-    // let box_index_lookup =
+
+    if let Some((length, i, j)) = shortest_solution {
+        println!("Shortest solution ({length}):");
+        println!("{} - {}", word_list[i].0, word_list[j].0);
+    }
 }
 
 fn read_word_list(path: &str) -> Result<Vec<(String, LetterSet)>, Box<dyn Error>> {
