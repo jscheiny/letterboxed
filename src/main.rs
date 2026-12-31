@@ -1,28 +1,27 @@
 use std::{
     error::Error,
     fs::File,
-    io::{self, BufReader, prelude::*},
+    io::{BufReader, prelude::*},
 };
 
-use crate::letter_set::LetterSet;
+// Today: SCEKAUQIVJLR
+// Yesterday: TOGIBRUNWALH
 
+use crate::{letter_box::LetterBox, letter_set::LetterSet, letter_utils::get_alphabet_letter_set};
+
+mod letter_box;
 mod letter_set;
+mod letter_utils;
 
 fn main() {
     let word_list = read_word_list("lexicon.txt").expect("lexicon.txt should exist");
     println!("{}", word_list.len());
 
-    print!("Enter letter sequence: ");
-    let _ = io::stdout().flush();
-    let mut letter_box = String::new();
-    let stdin = io::stdin();
-    stdin.lock().read_line(&mut letter_box).unwrap();
-    letter_box = letter_box.trim().to_string();
+    let letter_box = LetterBox::new("SCEKAUQIVJLR");
 
-    let box_letter_set = get_alphabet_letter_set(&letter_box);
     let mut count = 0;
-    for (word, word_letter_set) in &word_list {
-        if (*word_letter_set - box_letter_set).is_empty() {
+    for (word, _) in &word_list {
+        if letter_box.is_valid_word(word) {
             count += 1;
             println!("{word}");
         }
@@ -43,16 +42,4 @@ fn read_word_list(path: &str) -> Result<Vec<(String, LetterSet)>, Box<dyn Error>
     }
 
     Ok(result)
-}
-
-fn get_alphabet_letter_set(word: &str) -> LetterSet {
-    let mut letter_set = LetterSet::new();
-    for letter in word.chars() {
-        letter_set.add(get_alphabet_letter_index(letter) as usize);
-    }
-    letter_set
-}
-
-fn get_alphabet_letter_index(letter: char) -> u8 {
-    letter as u8 - b'A'
 }
